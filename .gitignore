@@ -1,0 +1,13 @@
+# JavaScript dependencies and package-manager cache
+node_modules/
+.pnpm-store/
+
+# OS and editor files
+.DS_Store
+*.swp
+*.swo
+
+# Test and build metadata
+coverage/
+*.tsbuildinfo
+*.log

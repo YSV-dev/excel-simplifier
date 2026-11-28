@@ -1,0 +1,31 @@
+{
+  "name": "excel-tools",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "dist/excel-tools.js",
+  "types": "dist/types/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build:js": "esbuild src/index.ts --bundle --minify --external:node:* --outfile=dist/excel-tools.js --global-name=ExcelTools",
+    "build:js:dev": "esbuild src/index.ts --bundle --sourcemap --external:node:* --outfile=dist/excel-tools.js --global-name=ExcelTools",
+    "build:types": "tsc --emitDeclarationOnly",
+    "build": "npm run clean && npm run build:js && npm run build:types",
+    "build:dev": "npm run clean && npm run build:js:dev && npm run build:types",
+    "watch": "esbuild src/index.ts --bundle --sourcemap --external:node:* --outfile=dist/excel-tools.js --global-name=ExcelTools --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.0",
+    "jest": "^30.5.2",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "sql.js": "^1.14.2",
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>excel-tools demo</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #dde3ea;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      max-width: 1200px;
+      margin-inline: auto;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 20px;
+      font-weight: 600;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+    }
+
+    #languageSwitcher {
+      flex: 0 0 auto;
+      padding: 8px 32px 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 24px 0 8px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    input[type="file"] {
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      max-width: 280px;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: var(--primary-hover);
+    }
+
+    button {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: #c4cdd8;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    #errors {
+      border-left: 3px solid var(--danger);
+    }
+
+    #errors:empty {
+      display: none;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px 16px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      user-select: none;
+      padding: 4px 0;
+    }
+
+    details summary:hover {
+      color: var(--text);
+    }
+
+    details pre {
+      margin-top: 12px;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      max-height: 360px;
+      background: transparent;
+    }
+
+    .sample-link {
+      color: var(--primary);
+    }
+
+    .sample-link {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .config-panel h2 {
+      margin-top: 0;
+    }
+
+    .config-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .config-actions .spacer {
+      flex: 1;
+    }
+
+    #configEditor {
+      width: 100%;
+      min-height: 300px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      resize: vertical;
+      background: #fafbfc;
+      color: var(--text);
+      tab-size: 2;
+    }
+
+    #configEditor:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    #configEditor.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .config-status {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: #e8f5e9;
+      color: var(--success);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .config-status.error {
+      background: #fdecea;
+      color: var(--danger);
+    }
+
+    .config-status.idle {
+      background: #eef2f7;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      background: #1f2937;
+      color: #fff;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #eef2f7;
+      color: var(--text-muted);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 14px; }
+      .toolbar { padding: 12px; }
+      button { padding: 7px 12px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1 data-i18n="pageTitle">excel-tools demo</h1>
+    <select id="languageSwitcher" aria-label="Interface language">
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+    </select>
+  </header>
+
+  <div class="toolbar">
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+    <button id="download" class="success" disabled data-i18n="downloadExcel">Download Excel</button>
+    <a class="sample-link" href="./ex.xlsx" download data-i18n="downloadSample">Download sample ex.xlsx</a>
+  </div>
+
+  <div class="config-panel">
+    <h2><span data-i18n="configTitle">Configuration</span> <span class="badge">JSON</span> <span id="configStatus" class="config-status idle">unchanged</span></h2>
+    <textarea id="configEditor" spellcheck="false"></textarea>
+    <div class="config-actions">
+      <button id="applyConfig" class="primary" data-i18n="applyConfig">Apply config</button>
+      <button id="validateConfig" data-i18n="validateConfig">Validate config</button>
+      <button id="resetConfig" data-i18n="resetConfig">Reset</button>
+      <button id="formatConfig" data-i18n="formatConfig">Format</button>
+      <span class="spacer"></span>
+      <button id="copyConfig" data-i18n="copyConfig">Copy</button>
+    </div>
+  </div>
+
+  <h2 data-i18n="resultTitle">Result</h2>
+  <pre id="output"></pre>
+
+  <h2 data-i18n="errorsTitle">Errors</h2>
+  <pre id="errors"></pre>
+
+  <h2 data-i18n="metadataTitle">Metadata</h2>
+  <pre id="meta"></pre>
+
+  <h2 data-i18n="databaseTitle">SQLite database</h2>
+  <details>
+    <summary data-i18n="showDatabase">Show database tables and rows</summary>
+    <pre id="database"></pre>
+  </details>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./excel-tools.js"></script>
+  <script>
+    const outputEl = document.getElementById('output');
+    const errorsEl = document.getElementById('errors');
+    const metaEl = document.getElementById('meta');
+    const databaseEl = document.getElementById('database');
+    const downloadEl = document.getElementById('download');
+    const configEditor = document.getElementById('configEditor');
+    const configStatus = document.getElementById('configStatus');
+    const toastEl = document.getElementById('toast');
+    const languageSwitcher = document.getElementById('languageSwitcher');
+
+    const translations = {
+      en: {
+        pageTitle: 'excel-tools demo', downloadExcel: 'Download Excel', downloadSample: 'Download sample ex.xlsx',
+        configTitle: 'Configuration', unchanged: 'unchanged', unsaved: 'unsaved changes', applied: 'applied',
+        autoApplied: 'applied automatically', validConfig: 'configuration is valid', configError: 'configuration error',
+        resetApplied: 'reset to applied config', applyConfig: 'Apply config', validateConfig: 'Validate config',
+        resetConfig: 'Reset', formatConfig: 'Format', copyConfig: 'Copy', resultTitle: 'Result',
+        errorsTitle: 'Errors', metadataTitle: 'Metadata', databaseTitle: 'SQLite database',
+        showDatabase: 'Show database tables and rows', noErrors: 'No errors',
+        jsonError: 'JSON error: ', applyFailed: 'Config was not applied: JSON error: ',
+        applyFailedToast: 'Config was not applied because the JSON is invalid',
+        appliedToast: 'Configuration applied', validToast: 'Configuration is valid',
+        resetToast: 'Editor reset to the applied configuration', formatError: 'Cannot format: invalid JSON',
+        formattedToast: 'JSON formatted', copiedToast: 'Config copied to clipboard', copiedShort: 'Config copied',
+        ready: 'Excel ready', done: 'Done', fatal: 'Fatal error: ', savedToast: 'Result file saved',
+        byteUnit: 'bytes', languageLabel: 'Interface language',
+      },
+      ru: {
+        pageTitle: 'Демо excel-tools', downloadExcel: 'Скачать Excel', downloadSample: 'Скачать пример ex.xlsx',
+        configTitle: 'Конфигурация', unchanged: 'не изменено', unsaved: 'есть несохранённые изменения', applied: 'применено',
+        autoApplied: 'применено автоматически', validConfig: 'конфигурация корректна', configError: 'ошибка конфигурации',
+        resetApplied: 'сброшено к применённому', applyConfig: 'Применить конфиг', validateConfig: 'Проверить конфиг',
+        resetConfig: 'Сбросить', formatConfig: 'Форматировать', copyConfig: 'Копировать', resultTitle: 'Результат',
+        errorsTitle: 'Ошибки', metadataTitle: 'Метаданные', databaseTitle: 'База SQLite',
+        showDatabase: 'Показать таблицы и строки базы', noErrors: 'Ошибок нет',
+        jsonError: 'Ошибка в JSON: ', applyFailed: 'Конфиг не применён: ошибка JSON: ',
+        applyFailedToast: 'Конфиг не применён: ошибка JSON',
+        appliedToast: 'Конфигурация применена', validToast: 'Конфигурация корректна',
+        resetToast: 'Редактор сброшен к применённой конфигурации', formatError: 'Нельзя форматировать: ошибка JSON',
+        formattedToast: 'JSON отформатирован', copiedToast: 'Конфиг скопирован в буфер обмена', copiedShort: 'Конфиг скопирован',
+        ready: 'Excel готов', done: 'Готово', fatal: 'Фатальная ошибка: ', savedToast: 'Файл результата сохранён',
+        byteUnit: 'байт', languageLabel: 'Язык интерфейса',
+      },
+    };
+    let currentLanguage = 'en';
+
+    let resultBlob;
+    let selectedFile;
+
+    // Базовая конфигурация (эталон)
+    // const BASE_CONFIG = {
+    //   output: {
+    //     type: 'excel',
+    //     sheets: [
+    //       { sheetName: 'Рейтинг 2026', joins: [{ sheet: 'population_groups', leftKey: 'mfcName', rightKey: 'mfcName', type: 'LEFT' }], table: [
+    //       { name: 'place', type: 'number', label: 'Место в общем рейтинге', source: { kind: 'column', sheet: 'rating_2026', key: 'place' } },
+    //       { name: 'groupPlace', type: 'number', label: 'Место в группе', source: { kind: 'column', sheet: 'population_groups', key: 'groupPlace' } },
+    //       { name: 'groupOverallPlace', type: 'number', label: 'Место в общем рейтинге (лист групп)', source: { kind: 'column', sheet: 'population_groups', key: 'overallPlace' } },
+    //       { name: 'mfcName', type: 'string', label: 'Наименование МФЦ', source: { kind: 'column', sheet: 'rating_2026', key: 'mfcName' } },
+    //       { name: 'january', type: 'string', label: 'Январь', source: { kind: 'column', sheet: 'rating_2026', key: 'january' } },
+    //       { name: 'february', type: 'string', label: 'Февраль', source: { kind: 'column', sheet: 'rating_2026', key: 'february' } },
+    //       { name: 'march', type: 'string', label: 'Март', source: { kind: 'column', sheet: 'rating_2026', key: 'march' } },
+    //       { name: 'april', type: 'string', label: 'Апрель', source: { kind: 'column', sheet: 'rating_2026', key: 'april' } },
+    //       { name: 'may', type: 'string', label: 'Май', source: { kind: 'column', sheet: 'rating_2026', key: 'may' } },
+    //       { name: 'june', type: 'string', label: 'Июнь', source: { kind: 'column', sheet: 'rating_2026', key: 'june' } },
+    //       { name: 'halfYearScore', type: 'string', label: 'Итоговая оценка за полугодие', source: { kind: 'column', sheet: 'rating_2026', key: 'halfYearScore' } },
+    //       { name: 'population', type: 'number', label: 'Численность населения', source: { kind: 'column', sheet: 'population_groups', key: 'population' } },
+    //       { name: 'groupScore', type: 'string', label: 'Оценка в рейтинге по группам', source: { kind: 'column', sheet: 'population_groups', key: 'groupScore' } },
+    //       { name: 'document', type: 'string', label: 'Документ', source: { kind: 'workbookMetadata', key: 'fileName' } },
+    //       { name: 'sourceSheet', type: 'string', label: 'Лист рейтинга', source: { kind: 'sheetName', sheet: 'rating_2026' } }
+    //       ] },
+    //       { sheetName: 'Кратко', table: [
+    //         { name: 'place', type: 'number', label: 'Место', source: { kind: 'column', sheet: 'rating_2026', key: 'place' } },
+    //         { name: 'mfcName', type: 'string', label: 'Наименование МФЦ', source: { kind: 'column', sheet: 'rating_2026', key: 'mfcName' } },
+    //         { name: 'halfYearScore', type: 'string', label: 'Итоговая оценка за полугодие', source: { kind: 'column', sheet: 'rating_2026', key: 'halfYearScore' } }
+    //       ] },
+    //       { sheetName: 'SQL выборка', query: 'SELECT place AS "Место", mfcName AS "МФЦ", halfYearScore AS "Итоговая оценка" FROM sheet_rating_2026 ORDER BY place' }
+    //     ]
+    //   },
+    //   failFast: false,
+    //   sheets: {
+    //     rating_2026: {
+    //       structure: {
+    //         sheetIndex: 1,
+    //         dataStartRow: 12,
+    //         headerRow: 10,
+    //         columns: [
+    //           { key: 'place', index: 1, type: 'number' },
+    //           { key: 'mfcName', index: 2, type: 'string' },
+    //           { key: 'january', index: 3, type: 'string' },
+    //           { key: 'february', index: 4, type: 'string' },
+    //           { key: 'march', index: 5, type: 'string' },
+    //           { key: 'april', index: 6, type: 'string' },
+    //           { key: 'may', index: 7, type: 'string' },
+    //           { key: 'june', index: 8, type: 'string' },
+    //           { key: 'halfYearScore', index: 9, type: 'string' }
+    //         ]
+    //       },
+    //       options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+    //       transformations: { mfcName: ['trim', "ifNullPaste('Не указано')", 'toUpperCase'] },
+    //       validation: {
+    //         strict: false,
+    //         pre:  {},
+    //         post: { mfcName: ['isNotNull'] }
+    //       },
+    //       output: {}
+    //     },
+    //     population_groups: {
+    //       structure: {
+    //         sheetIndex: 2,
+    //         dataStartRow: 2,
+    //         headerRow: 1,
+    //         columns: [
+    //           { key: 'groupPlace', index: 2, type: 'number' },
+    //           { key: 'overallPlace', index: 3, type: 'number' },
+    //           { key: 'mfcName', index: 4, type: 'string' },
+    //           { key: 'population', index: 5, type: 'number' },
+    //           { key: 'groupScore', index: 6, type: 'string' }
+    //         ]
+    //       },
+    //       options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+    //       transformations: { mfcName: ['trim', "ifNullPaste('Не указано')", 'toUpperCase'] },
+    //       validation: { strict: false, pre: {}, post: { mfcName: ['isNotNull'] } },
+    //       output: {}
+    //     }
+    //   },
+    //   meta: { includeMetadata: true },
+    //   debug: { includeDatabase: true },
+    //   logging: { enabled: true }
+    // };
+
+    const BASE_CONFIG = {
+      output: {
+        type: 'excel',
+        sheets: [
+          // ============================================================
+          // Лист 1: Детальный отчёт
+          // База = orders (первый ключ config.sheets) — валидно для table+joins
+          // ============================================================
+          {
+            sheetName: 'Детальный отчёт',
+            joins: [
+              { sheet: 'customers', leftKey: 'customer_id', rightKey: 'customer_id', type: 'LEFT' },
+              { sheet: 'products',  leftKey: 'sku',         rightKey: 'sku',         type: 'LEFT' },
+            ],
+            table: [
+              { name: 'order_id',      type: 'number', label: '№ заказа',     source: { kind: 'column', sheet: 'orders',    key: 'order_id' } },
+              { name: 'order_date',    type: 'date',   label: 'Дата заказа',  source: { kind: 'column', sheet: 'orders',    key: 'order_date' }, format: 'dd.mm.yyyy' },
+              { name: 'status',        type: 'string', label: 'Статус',       source: { kind: 'column', sheet: 'orders',    key: 'status' } },
+              { name: 'customer_name', type: 'string', label: 'Клиент',       source: { kind: 'column', sheet: 'customers', key: 'customer_name' } },
+              { name: 'city',          type: 'string', label: 'Город',        source: { kind: 'column', sheet: 'customers', key: 'city' } },
+              { name: 'country',       type: 'string', label: 'Страна',       source: { kind: 'column', sheet: 'customers', key: 'country' } },
+              { name: 'email',         type: 'string', label: 'Email',        source: { kind: 'column', sheet: 'customers', key: 'email' } },
+              { name: 'product_name',  type: 'string', label: 'Товар',        source: { kind: 'column', sheet: 'products',  key: 'product_name' } },
+              { name: 'category',      type: 'string', label: 'Категория',    source: { kind: 'column', sheet: 'products',  key: 'category' } },
+              { name: 'quantity',      type: 'number', label: 'Кол-во',       source: { kind: 'column', sheet: 'orders',    key: 'quantity' } },
+              { name: 'unit_price',    type: 'number', label: 'Цена за ед.',  source: { kind: 'column', sheet: 'orders',    key: 'unit_price' }, format: '#,##0.00 ₽' },
+              { name: 'total',         type: 'number', label: 'Сумма',        source: { kind: 'column', sheet: 'orders',    key: 'total' },      format: '#,##0.00 ₽' },
+              { name: 'document',      type: 'string', label: 'Документ',     source: { kind: 'workbookMetadata', key: 'fileName' } },
+              { name: 'reportYear',    type: 'number', label: 'Год отчёта',   source: { kind: 'workbookMetadata', key: 'reportYear' } },
+            ],
+          },
+
+          // ============================================================
+          // Лист 2: Сводка по городам — через SQL
+          // (база pivot_city не совпадает с глобальной базой orders,
+          //  поэтому table+joins не подходит — используем query)
+          // ============================================================
+          {
+            sheetName: 'Сводка по городам',
+            query: `
+              SELECT
+                pc.city       AS "Город",
+                c.country     AS "Страна",
+                pc.orders     AS "Заказов",
+                pc.units      AS "Единиц товара",
+                pc.revenue    AS "Выручка",
+                pc.avg_check  AS "Средний чек"
+              FROM sheet_pivot_city pc
+              LEFT JOIN (
+                SELECT DISTINCT city, country FROM sheet_customers
+              ) c ON pc.city = c.city
+              WHERE pc.city != 'ИТОГО'
+              ORDER BY pc.revenue DESC
+            `,
+          },
+
+          // ============================================================
+          // Лист 3: SQL — топ-10 выполненных заказов по сумме
+          // ============================================================
+          {
+            sheetName: 'SQL: топ-10 заказов',
+            query: `
+              SELECT
+                o.order_id       AS "№ заказа",
+                c.customer_name  AS "Клиент",
+                c.city           AS "Город",
+                p.product_name   AS "Товар",
+                p.category       AS "Категория",
+                o.quantity       AS "Кол-во",
+                o.unit_price     AS "Цена",
+                o.total          AS "Сумма",
+                o.order_date     AS "Дата",
+                o.status         AS "Статус"
+              FROM sheet_orders o
+              LEFT JOIN sheet_customers c ON o.customer_id = c.customer_id
+              LEFT JOIN sheet_products  p ON o.sku = p.sku
+              WHERE o.status = 'completed'
+              ORDER BY o.total DESC
+              LIMIT 10
+            `,
+          },
+        ],
+      },
+
+      failFast: false,
+
+      sheets: {
+        // ------------------------------------------------------------
+        // Orders (первый ключ = глобальная база для table+joins)
+        // ------------------------------------------------------------
+        orders: {
+          structure: {
+            sheetIndex: 1,
+            headerRow: 2,
+            dataStartRow: 3,
+            columns: [
+              { key: 'order_id',          index: 0,  type: 'number' },
+              { key: 'customer_id',       index: 1,  type: 'number' },
+              { key: 'customer_name',     index: 2,  type: 'string' },
+              { key: 'city',              index: 3,  type: 'string' },
+              { key: 'sku',               index: 4,  type: 'string' },
+              { key: 'product_name',      index: 5,  type: 'string' },
+              { key: 'category',          index: 6,  type: 'string' },
+              { key: 'quantity',          index: 7,  type: 'number' },
+              { key: 'unit_price',        index: 8,  type: 'number' },
+              { key: 'total',             index: 9,  type: 'number' },
+              { key: 'order_date',        index: 10, type: 'date', format: 'yyyy-mm-dd' },
+              { key: 'status',            index: 11, type: 'string' },
+              { key: 'revenue_confirmed', index: 12, type: 'number' },
+            ],
+          },
+          read: {
+            mode: 'all',
+            conditions: [
+              { column: 'order_id', operator: 'isNotEmpty' },
+              { column: 'order_id', operator: "notEquals('ИТОГО')" },
+            ],
+          },
+          options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+          transformations: {
+            status:        ['trim', 'toLowerCase'],
+            customer_name: ['trim'],
+            city:          ['trim'],
+            product_name:  ['trim'],
+            category:      ['trim'],
+            sku:           ['trim', 'toUpperCase'],
+          },
+          validation: {
+            strict: false,
+            pre: {},
+            post: {
+              order_id:    ['isNotNull', 'isInt'],
+              customer_id: ['isNotNull', 'isInt'],
+              quantity:    ['isNotNull', 'isInt', 'minValue(1)'],
+              unit_price:  ['isNotNull', 'minValue(0)'],
+              status:      ['isNotNull', 'inArray(completed,pending,cancelled)'],
+            },
+          },
+          output: {},
+        },
+
+        // ------------------------------------------------------------
+        // Customers
+        // ------------------------------------------------------------
+        customers: {
+          structure: {
+            sheetIndex: 2,
+            headerRow: 2,
+            dataStartRow: 3,
+            columns: [
+              { key: 'customer_id',   index: 0, type: 'number' },
+              { key: 'customer_name', index: 1, type: 'string' },
+              { key: 'city',          index: 2, type: 'string' },
+              { key: 'country',       index: 3, type: 'string' },
+              { key: 'email',         index: 4, type: 'string' },
+              { key: 'signup_date',   index: 5, type: 'date', format: 'yyyy-mm-dd' },
+            ],
+          },
+          options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+          transformations: {
+            customer_name: ['trim'],
+            city:          ['trim'],
+            country:       ['trim'],
+            email:         ['trim', 'toLowerCase'],
+          },
+          validation: {
+            strict: false,
+            pre: {},
+            post: {
+              customer_id:   ['isNotNull', 'isInt'],
+              customer_name: ['isNotNull'],
+              email:         ['isNotNull', 'isEmail'],
+            },
+          },
+          output: {},
+        },
+
+        // ------------------------------------------------------------
+        // Products
+        // ------------------------------------------------------------
+        products: {
+          structure: {
+            sheetIndex: 3,
+            headerRow: 2,
+            dataStartRow: 3,
+            columns: [
+              { key: 'sku',          index: 0, type: 'string' },
+              { key: 'product_name', index: 1, type: 'string' },
+              { key: 'category',     index: 2, type: 'string' },
+              { key: 'unit_price',   index: 3, type: 'number' },
+            ],
+          },
+          options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+          transformations: {
+            sku:          ['trim', 'toUpperCase'],
+            product_name: ['trim'],
+            category:     ['trim'],
+          },
+          validation: {
+            strict: false,
+            pre: {},
+            post: {
+              sku:        ['isNotNull', 'startWith(SKU-)'],
+              unit_price: ['isNotNull', 'minValue(0)'],
+            },
+          },
+          output: {},
+        },
+
+        // ------------------------------------------------------------
+        // Pivot_City (используется только в query — как база SQL)
+        // ------------------------------------------------------------
+        pivot_city: {
+          structure: {
+            sheetIndex: 4,
+            headerRow: 2,
+            dataStartRow: 3,
+            columns: [
+              { key: 'city',      index: 0, type: 'string' },
+              { key: 'orders',    index: 1, type: 'number' },
+              { key: 'units',     index: 2, type: 'number' },
+              { key: 'revenue',   index: 3, type: 'number' },
+              { key: 'avg_check', index: 4, type: 'number' },
+            ],
+          },
+          read: {
+            mode: 'all',
+            conditions: [
+              { column: 'city', operator: "notEquals('ИТОГО')" },
+            ],
+          },
+          options: { skipEmptyRows: true, trim: true, nullifyEmpty: true },
+          transformations: {
+            city: ['trim'],
+          },
+          validation: {
+            strict: false,
+            pre: {},
+            post: {
+              city:    ['isNotNull'],
+              revenue: ['isNotNull', 'minValue(0)'],
+            },
+          },
+          output: {},
+        },
+      },
+
+      meta: {
+        includeMetadata: true,
+        constants: {
+          reportYear: 2024,
+        },
+      },
+      debug: { includeDatabase: true },
+      logging: { enabled: true },
+      language: 'en',
+    };
+
+    // Текущий активный конфиг (используется при обработке)
+    let config = JSON.parse(JSON.stringify(BASE_CONFIG));
+    // Последний успешно применённый JSON (для определения "не изменено")
+    let appliedConfigJSON = JSON.stringify(BASE_CONFIG, null, 2);
+    // Несохранённые правки
+    let dirty = false;
+
+    // ---- Инициализация редактора ----
+    configEditor.value = appliedConfigJSON;
+
+    function t(key) {
+      return translations[currentLanguage][key] ?? key;
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language === 'ru' ? 'ru' : 'en';
+      document.documentElement.lang = currentLanguage;
+      document.title = currentLanguage === 'ru' ? 'Демо excel-tools' : 'excel-tools demo';
+      languageSwitcher.value = currentLanguage;
+      languageSwitcher.setAttribute('aria-label', t('languageLabel'));
+      document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.dataset.i18n;
+        if (translations[currentLanguage][key]) element.textContent = translations[currentLanguage][key];
+      });
+
+      config.language = currentLanguage;
+      appliedConfigJSON = JSON.stringify(config, null, 2);
+      try {
+        const editorConfig = JSON.parse(configEditor.value);
+        editorConfig.language = currentLanguage;
+        configEditor.value = JSON.stringify(editorConfig, null, 2);
+      } catch {
+        // Keep invalid editor text intact; the active processing config still follows the switch.
+      }
+      dirty = configEditor.value !== appliedConfigJSON;
+      setConfigStatus('idle', dirty ? t('unsaved') : t('unchanged'));
+    }
+
+    languageSwitcher.addEventListener('change', () => setLanguage(languageSwitcher.value));
+    setLanguage('en');
+
+    function showToast(message, duration = 2200) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), duration);
+    }
+
+    function setConfigStatus(state, text) {
+      configStatus.className = 'config-status ' + state;
+      configStatus.textContent = text;
+    }
+
+    function markDirty() {
+      dirty = configEditor.value !== appliedConfigJSON;
+      if (dirty) {
+        setConfigStatus('idle', t('unsaved'));
+        configEditor.classList.remove('invalid');
+      } else {
+        setConfigStatus('idle', t('unchanged'));
+      }
+    }
+
+    function tryParseConfig() {
+      try {
+        const parsed = JSON.parse(configEditor.value);
+        configEditor.classList.remove('invalid');
+        return { ok: true, value: parsed };
+      } catch (err) {
+        configEditor.classList.add('invalid');
+        return { ok: false, error: err.message };
+      }
+    }
+
+    function applyConfig() {
+      const result = tryParseConfig();
+      if (!result.ok) {
+        setConfigStatus('error', t('configError'));
+        showToast(t('jsonError') + result.error);
+        return false;
+      }
+      config = result.value;
+      setLanguage(config.language === 'ru' ? 'ru' : config.language === 'en' ? 'en' : currentLanguage);
+      appliedConfigJSON = configEditor.value;
+      dirty = false;
+      setConfigStatus('idle', t('applied'));
+      showToast(t('appliedToast'));
+      return true;
+    }
+
+    configEditor.addEventListener('input', markDirty);
+
+    document.getElementById('applyConfig').addEventListener('click', () => {
+      if (applyConfig() && selectedFile) processFile(selectedFile, true);
+    });
+    document.getElementById('validateConfig').addEventListener('click', () => {
+      const parsed = tryParseConfig();
+      if (!parsed.ok) { setConfigStatus('error', t('configError')); return; }
+      try { ExcelTools.validateConfig(parsed.value); setConfigStatus('idle', t('validConfig')); showToast(t('validToast')); }
+      catch (err) { setConfigStatus('error', t('configError')); errorsEl.textContent = err.issues ? err.issues.map(i => `${i.path}: ${i.message}`).join('\n') : err.message; }
+    });
+
+    document.getElementById('resetConfig').addEventListener('click', () => {
+      configEditor.value = appliedConfigJSON;
+      markDirty();
+      configEditor.classList.remove('invalid');
+      setConfigStatus('idle', t('resetApplied'));
+      showToast(t('resetToast'));
+    });
+
+    document.getElementById('formatConfig').addEventListener('click', () => {
+      const result = tryParseConfig();
+      if (!result.ok) {
+        setConfigStatus('error', t('configError'));
+        showToast(t('formatError'));
+        return;
+      }
+      configEditor.value = JSON.stringify(result.value, null, 2);
+      markDirty();
+      showToast(t('formattedToast'));
+    });
+
+    document.getElementById('copyConfig').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(configEditor.value);
+        showToast(t('copiedToast'));
+      } catch {
+        // fallback
+        configEditor.select();
+        document.execCommand('copy');
+        showToast(t('copiedShort'));
+      }
+    });
+
+    // ---- Обработка файла ----
+    async function processFile(file, useAppliedConfig = false) {
+      selectedFile = file;
+      outputEl.textContent = '';
+      errorsEl.textContent = '';
+      metaEl.textContent = '';
+      databaseEl.textContent = '';
+
+      // Если в редакторе валидный JSON, но он не применён — применяем автоматически
+      if (dirty && !useAppliedConfig) {
+        const parsed = tryParseConfig();
+        if (parsed.ok) {
+          config = parsed.value;
+          appliedConfigJSON = configEditor.value;
+          dirty = false;
+          setConfigStatus('idle', t('autoApplied'));
+        } else {
+          setConfigStatus('error', t('configError'));
+          showToast(t('applyFailedToast'));
+          return;
+        }
+      }
+
+      try {
+        const result = await ExcelTools.processFile(file, config);
+
+        resultBlob = result.data;
+        downloadEl.disabled = !(resultBlob instanceof Blob);
+        outputEl.textContent = resultBlob instanceof Blob ? `${t('ready')} (${resultBlob.size} ${t('byteUnit')})` : JSON.stringify(result.data, null, 2);
+        errorsEl.textContent = result.errors.length
+          ? result.errors.map(e => `[${e.phase}] ${e.sheetId} · строка ${e.row ?? '-'} · ${e.columnKey ? `${[e.columnHeader, e.subHeader].filter(Boolean).join(' · ')}${e.columnHeader || e.subHeader ? ` (${e.columnKey})` : e.columnKey}` : '-'} · ${e.message}`).join('\n')
+          : t('noErrors');
+
+        metaEl.textContent = JSON.stringify(result.meta ?? null, null, 2);
+        databaseEl.textContent = JSON.stringify(result.database ?? null, null, 2);
+
+        if (resultBlob instanceof Blob) {
+          showToast(`${t('done')}: ${resultBlob.size} ${t('byteUnit')}`);
+        }
+      } catch (err) {
+        errorsEl.textContent = t('fatal') + err.message
+          + (err.issues ? '\n' + err.issues.map(i => `${i.path}: ${i.message}`).join('\n') : '');
+        showToast(t('fatal') + err.message);
+      }
+    }
+
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (file) await processFile(file);
+    });
+
+    downloadEl.addEventListener('click', () => {
+      if (!(resultBlob instanceof Blob)) return;
+      const url = URL.createObjectURL(resultBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'result.xlsx';
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast(t('savedToast'));
+    });
+  </script>
+</body>
+</html>
